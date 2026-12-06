@@ -1,53 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T12:57:24.532Z",
-  "latestTimestamp": 1796558760000,
+  "generatedAt": "2026-12-06T21:12:48.092Z",
+  "latestTimestamp": 1796591160000,
   "snapshots": [
-    {
-      "timestamp": 1795694760000,
-      "file": "snapshots/1795694760000.txt",
-      "bytes": 39099
-    },
-    {
-      "timestamp": 1795698360000,
-      "file": "snapshots/1795698360000.txt",
-      "bytes": 39439
-    },
-    {
-      "timestamp": 1795701960000,
-      "file": "snapshots/1795701960000.txt",
-      "bytes": 39599
-    },
-    {
-      "timestamp": 1795705560000,
-      "file": "snapshots/1795705560000.txt",
-      "bytes": 39683
-    },
-    {
-      "timestamp": 1795709160000,
-      "file": "snapshots/1795709160000.txt",
-      "bytes": 39631
-    },
-    {
-      "timestamp": 1795712760000,
-      "file": "snapshots/1795712760000.txt",
-      "bytes": 39235
-    },
-    {
-      "timestamp": 1795716360000,
-      "file": "snapshots/1795716360000.txt",
-      "bytes": 38543
-    },
-    {
-      "timestamp": 1795719960000,
-      "file": "snapshots/1795719960000.txt",
-      "bytes": 37911
-    },
-    {
-      "timestamp": 1795723560000,
-      "file": "snapshots/1795723560000.txt",
-      "bytes": 37571
-    },
     {
       "timestamp": 1795727160000,
       "file": "snapshots/1795727160000.txt",
@@ -1167,6 +1122,11 @@
       "timestamp": 1796558760000,
       "file": "snapshots/1796558760000.txt",
       "bytes": 39023
+    },
+    {
+      "timestamp": 1796591160000,
+      "file": "snapshots/1796591160000.txt",
+      "bytes": 38583
     }
   ]
 }
