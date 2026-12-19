@@ -1,33 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T10:56:26.339Z",
-  "latestTimestamp": 1797674760000,
+  "generatedAt": "2026-12-19T15:47:55.137Z",
+  "latestTimestamp": 1797692760000,
   "snapshots": [
-    {
-      "timestamp": 1796810760000,
-      "file": "snapshots/1796810760000.txt",
-      "bytes": 38859
-    },
-    {
-      "timestamp": 1796814360000,
-      "file": "snapshots/1796814360000.txt",
-      "bytes": 39147
-    },
-    {
-      "timestamp": 1796817960000,
-      "file": "snapshots/1796817960000.txt",
-      "bytes": 38571
-    },
-    {
-      "timestamp": 1796821560000,
-      "file": "snapshots/1796821560000.txt",
-      "bytes": 38739
-    },
-    {
-      "timestamp": 1796825160000,
-      "file": "snapshots/1796825160000.txt",
-      "bytes": 39179
-    },
     {
       "timestamp": 1796828760000,
       "file": "snapshots/1796828760000.txt",
@@ -1184,9 +1159,54 @@
       "bytes": 38035
     },
     {
+      "timestamp": 1797660360000,
+      "file": "snapshots/1797660360000.txt",
+      "bytes": 38111
+    },
+    {
+      "timestamp": 1797663960000,
+      "file": "snapshots/1797663960000.txt",
+      "bytes": 37611
+    },
+    {
+      "timestamp": 1797667560000,
+      "file": "snapshots/1797667560000.txt",
+      "bytes": 37991
+    },
+    {
+      "timestamp": 1797671160000,
+      "file": "snapshots/1797671160000.txt",
+      "bytes": 37803
+    },
+    {
       "timestamp": 1797674760000,
       "file": "snapshots/1797674760000.txt",
       "bytes": 38091
+    },
+    {
+      "timestamp": 1797678360000,
+      "file": "snapshots/1797678360000.txt",
+      "bytes": 37651
+    },
+    {
+      "timestamp": 1797681960000,
+      "file": "snapshots/1797681960000.txt",
+      "bytes": 38059
+    },
+    {
+      "timestamp": 1797685560000,
+      "file": "snapshots/1797685560000.txt",
+      "bytes": 38399
+    },
+    {
+      "timestamp": 1797689160000,
+      "file": "snapshots/1797689160000.txt",
+      "bytes": 38383
+    },
+    {
+      "timestamp": 1797692760000,
+      "file": "snapshots/1797692760000.txt",
+      "bytes": 38499
     }
   ]
 }
