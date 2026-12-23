@@ -1,43 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T10:41:23.855Z",
-  "latestTimestamp": 1798020360000,
+  "generatedAt": "2026-12-23T17:36:57.591Z",
+  "latestTimestamp": 1798045560000,
   "snapshots": [
-    {
-      "timestamp": 1797156360000,
-      "file": "snapshots/1797156360000.txt",
-      "bytes": 38127
-    },
-    {
-      "timestamp": 1797159960000,
-      "file": "snapshots/1797159960000.txt",
-      "bytes": 38271
-    },
-    {
-      "timestamp": 1797163560000,
-      "file": "snapshots/1797163560000.txt",
-      "bytes": 38371
-    },
-    {
-      "timestamp": 1797167160000,
-      "file": "snapshots/1797167160000.txt",
-      "bytes": 38507
-    },
-    {
-      "timestamp": 1797170760000,
-      "file": "snapshots/1797170760000.txt",
-      "bytes": 38351
-    },
-    {
-      "timestamp": 1797174360000,
-      "file": "snapshots/1797174360000.txt",
-      "bytes": 38523
-    },
-    {
-      "timestamp": 1797177960000,
-      "file": "snapshots/1797177960000.txt",
-      "bytes": 38851
-    },
     {
       "timestamp": 1797181560000,
       "file": "snapshots/1797181560000.txt",
@@ -1207,6 +1172,41 @@
       "timestamp": 1798020360000,
       "file": "snapshots/1798020360000.txt",
       "bytes": 38063
+    },
+    {
+      "timestamp": 1798023960000,
+      "file": "snapshots/1798023960000.txt",
+      "bytes": 37431
+    },
+    {
+      "timestamp": 1798027560000,
+      "file": "snapshots/1798027560000.txt",
+      "bytes": 38003
+    },
+    {
+      "timestamp": 1798031160000,
+      "file": "snapshots/1798031160000.txt",
+      "bytes": 37955
+    },
+    {
+      "timestamp": 1798034760000,
+      "file": "snapshots/1798034760000.txt",
+      "bytes": 38507
+    },
+    {
+      "timestamp": 1798038360000,
+      "file": "snapshots/1798038360000.txt",
+      "bytes": 38227
+    },
+    {
+      "timestamp": 1798041960000,
+      "file": "snapshots/1798041960000.txt",
+      "bytes": 38707
+    },
+    {
+      "timestamp": 1798045560000,
+      "file": "snapshots/1798045560000.txt",
+      "bytes": 37999
     }
   ]
 }
