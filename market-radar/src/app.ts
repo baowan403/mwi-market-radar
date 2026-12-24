@@ -377,7 +377,7 @@ function renderToolbar(
   const search = createElement('input');
   search.type = 'search';
   search.dataset.filter = 'search';
-  search.placeholder = '名稱或 HRID';
+  search.placeholder = '名稱、HRID 或「新品」';
   search.value = state.query;
   search.addEventListener('input', () => onQuery(search.value));
   searchLabel.append(search);

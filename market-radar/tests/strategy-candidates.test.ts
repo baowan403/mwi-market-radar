@@ -48,6 +48,16 @@ const snapshot: Snapshot = {
 };
 
 describe('personalized strategy candidate enumeration', () => {
+  it('tracks the valuable new yield instead of the first common drop on multi-output actions', () => {
+    const prices = { ask: () => 50, bid: (h:string) => h === '/items/ancient_log' ? 140000 : 50,
+      average: () => null, volume: () => null, timestamp: 1 };
+    const player = structuredClone(profile);
+    player.actions.woodcutting.playerLevel = 110;
+    const result = buildStrategyCandidates({profile:player, data, prices, actions:['woodcutting']});
+    const tree = result.candidates.find(c=>c.id === 'gather:/actions/woodcutting/ancient_arcane_tree')!;
+    expect(tree.steps[0]?.outputHrid).toBe('/items/ancient_log');
+    expect(tree.steps[0]?.outputs.some(f => f.itemHrid === '/items/arcane_log')).toBe(true);
+  });
   it('can limit evaluation to one skill without leaking unrelated actions', () => {
     const result = buildStrategyCandidates({profile,data,prices:createStrategyPriceBook(snapshot,data),actions:['crafting']});
     expect(result.candidates.length).toBeGreaterThan(0);

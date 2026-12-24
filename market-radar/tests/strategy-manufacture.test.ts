@@ -60,6 +60,17 @@ const missingBidInput: ManufactureInput = {
 };
 
 describe('one-step manufacture parity', () => {
+  it('prices the shared normal and rare yield only once after applying their separate bonuses', () => {
+    const itemHrid = '/items/ancient_log';
+    const result = calculateManufacture({
+      ...coinOutputInput, buffs: { ...zeroBuffs, RareFind: 0.4 },
+      products: [{ itemHrid, count: 0.1 * 1.2, price: 1000 }],
+      rareDrops: [{ itemHrid, count: 1, rate: 0.05, price: 1000 }],
+    });
+    expect(result.productUnitsPerHour[itemHrid]).toBeCloseTo(0.19);
+    expect(result.incomePerHour).toBeCloseTo(182.4);
+    expect(result.ledger?.economic.outputValuations[itemHrid]?.netValuePerHour).toBeCloseTo(182.4);
+  });
   it('matches Milkonomy ask-in, bid-out, four-percent-tax arithmetic', () => {
     const result = calculateManufacture(buildGoldenInput(golden.case));
 

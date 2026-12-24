@@ -34,9 +34,9 @@ function flowKey(flow: StrategyFlow): string {
 }
 
 function unitsFor(flows: readonly StrategyFlow[], hrid: string): number {
-  return flows
-    .filter((flow) => flow.itemHrid === hrid)
-    .reduce((sum, flow) => sum + flow.unitsPerHour, 0);
+  let units = 0;
+  for (const flow of flows) if (flow.itemHrid === hrid) units += flow.unitsPerHour;
+  return units;
 }
 
 function scaled(flow: StrategyFlow, fraction: number): StrategyFlow {
@@ -47,27 +47,26 @@ function scaledMetric(value: number | null, fraction: number): number | null {
   return value === null ? null : value * fraction;
 }
 
-function aggregate(flows: readonly StrategyFlow[]): Map<string, StrategyFlow> {
+function aggregate(steps: readonly StrategyStepResult[], side: 'inputs' | 'outputs', fractions: number[]): Map<string, StrategyFlow> {
   const result = new Map<string, StrategyFlow>();
-  for (const flow of flows) {
+  for (let i = 0; i < steps.length; i++) for (const flow of steps[i]![side]) {
     const key = flowKey(flow);
     const current = result.get(key);
     if (!current) {
-      result.set(key, { ...flow });
+      result.set(key, scaled(flow, fractions[i]!));
       continue;
     }
     if (current.unitPrice !== flow.unitPrice) throw new StrategyWorkflowError();
-    current.unitsPerHour += flow.unitsPerHour;
+    current.unitsPerHour += flow.unitsPerHour * fractions[i]!;
   }
   return result;
 }
 
 function netFlows(
-  inputs: readonly StrategyFlow[],
-  outputs: readonly StrategyFlow[],
+  steps: readonly StrategyStepResult[], fractions: number[],
 ): { inputs: StrategyFlow[]; outputs: StrategyFlow[] } {
-  const inputMap = aggregate(inputs);
-  const outputMap = aggregate(outputs);
+  const inputMap = aggregate(steps, 'inputs', fractions);
+  const outputMap = aggregate(steps, 'outputs', fractions);
   for (const [key, input] of inputMap) {
     const output = outputMap.get(key);
     if (!output) continue;
@@ -135,7 +134,10 @@ function assembleWorkflow(sourceSteps:readonly StrategyStepResult[], cumulative:
   const total = cumulative.reduce((sum, value) => sum + value, 0);
   if (!Number.isFinite(total) || total <= 0) throw new StrategyWorkflowError();
   const fractions = cumulative.map((value) => value / total);
-  const steps = sourceSteps.map((step, index) => ({
+  // Most explored paths are discarded. Materialize the per-step breakdown
+  // only when a caller actually keeps a workflow for display or analysis.
+  const net = netFlows(sourceSteps, fractions);
+  const buildSteps = () => sourceSteps.map((step, index) => ({
     ...step,
     actionsPerHour: step.actionsPerHour * fractions[index]!,
     costPerHour: scaledMetric(step.costPerHour, fractions[index]!),
@@ -146,10 +148,6 @@ function assembleWorkflow(sourceSteps:readonly StrategyStepResult[], cumulative:
     outputs: step.outputs.map((flow) => scaled(flow, fractions[index]!)),
     workFraction: fractions[index]!,
   }));
-  const net = netFlows(
-    steps.flatMap((step) => step.inputs),
-    steps.flatMap((step) => step.outputs),
-  );
   const valid = [...net.inputs, ...net.outputs].every((flow) => (
       typeof flow.unitPrice === 'number' && Number.isFinite(flow.unitPrice) && flow.unitPrice >= 0
     ));
@@ -162,9 +160,10 @@ function assembleWorkflow(sourceSteps:readonly StrategyStepResult[], cumulative:
     ), 0)
     : null;
 
+  let steps: WorkflowStepResult[] | undefined;
   return {
     id,
-    steps,
+    get steps() { return steps ??= buildSteps(); },
     valid,
     costPerHour,
     incomePerHour,

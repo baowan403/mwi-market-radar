@@ -1,49 +1,45 @@
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
-const EXPECTED_COMMIT = '5941a7bd097819a201ef560e8c3d461c688e283d';
+const EXPECTED_COMMIT = '92e02b28a9d5c13dcf2cb030110030f5df488281';
 const REPOSITORY = 'https://github.com/Polokikiki/Milkonomy.git';
-const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
-const projectDirectory = path.resolve(scriptDirectory, '..');
+const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const milkonomyDirectory = process.env.MWI_MILKONOMY_DIR?.trim();
 
-if (!milkonomyDirectory) {
-  throw new Error('MWI_MILKONOMY_DIR is required');
+const PREVIOUS_COMMIT = '5abeaee09155ea3e112726d020fa52ad723c51b5';
+async function readReference(file: string, commit = EXPECTED_COMMIT) {
+  if (milkonomyDirectory) {
+    const { execFileSync } = await import('node:child_process');
+    return execFileSync('git', ['show', commit + ':' + file],
+      { cwd: milkonomyDirectory, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  }
+  const response = await fetch('https://raw.githubusercontent.com/Polokikiki/Milkonomy/' + commit + '/' + file,
+    { signal: AbortSignal.timeout(25000) });
+  if (!response.ok) throw new Error('Reference unavailable: ' + file);
+  return response.text();
 }
 
-const absoluteMilkonomyDirectory = path.resolve(milkonomyDirectory);
-const safeDirectoryArgs = ['-c', `safe.directory=${absoluteMilkonomyDirectory}`];
-const head = execFileSync('git', [...safeDirectoryArgs, 'rev-parse', 'HEAD'], {
-  cwd: absoluteMilkonomyDirectory,
-  encoding: 'utf8',
-}).trim();
-const status = execFileSync('git', [...safeDirectoryArgs, 'status', '--porcelain'], {
-  cwd: absoluteMilkonomyDirectory,
-  encoding: 'utf8',
-}).trim();
-
-if (head !== EXPECTED_COMMIT) {
-  throw new Error(`Unexpected Milkonomy commit: ${head}`);
-}
-if (status !== '') {
-  throw new Error('Milkonomy reference clone must be clean');
-}
-
-const gameDataPath = path.join(absoluteMilkonomyDirectory, 'public', 'data', 'data.json');
-const translationPath = path.join(absoluteMilkonomyDirectory, 'src', 'locales', 'lang', 'zh-tw.ts');
-const gameDataRaw = await readFile(gameDataPath, 'utf8');
-const gameData = JSON.parse(gameDataRaw) as Record<string, unknown>;
-const translationModule = await import(pathToFileURL(translationPath).href);
-const translations = translationModule.default as Record<string, string>;
+const [gameDataRaw, language, previousRaw] = await Promise.all([
+  readReference('public/data/data.json'), readReference('src/locales/lang/zh-tw.ts'),
+  readReference('public/data/data.json', PREVIOUS_COMMIT),
+]);
+const head = EXPECTED_COMMIT;
+const gameData = JSON.parse(gameDataRaw);
+if (gameData.gameVersion !== 'v1.20261223.0') throw new Error('Unexpected game version');
+// Parse the static dictionary without executing any downloaded source.
+const translations = JSON.parse(language.replace(/^export default\s+/, '').replace(/^\s*\/\/.*$/gm, ''));
+const previousItems = JSON.parse(previousRaw).itemDetailMap;
+const additions = Object.keys(gameData.itemDetailMap).filter(id =>
+  gameData.itemDetailMap[id].isTradable && !previousItems[id]).sort();
 
 const strategyData = {
   gameVersion: gameData.gameVersion,
   versionTimestamp: gameData.versionTimestamp,
   enhancementLevelTotalBonusMultiplierTable: gameData.enhancementLevelTotalBonusMultiplierTable,
   itemDetailMap: gameData.itemDetailMap,
+  itemCategoryDetailMap: gameData.itemCategoryDetailMap,
   actionDetailMap: gameData.actionDetailMap,
   communityBuffTypeDetailMap: gameData.communityBuffTypeDetailMap,
   achievementDetailMap: gameData.achievementDetailMap,
@@ -76,6 +72,7 @@ function sha256(value: string): string {
 
 const outputDirectory = path.join(projectDirectory, 'scripts', 'vendor', 'milkonomy');
 await mkdir(outputDirectory, { recursive: true });
+await writeFile(path.join(outputDirectory, 'new-items.json'), json(additions), 'utf8');
 const translationsJson = json(translations);
 const strategyDataJson = json(strategyData);
 
@@ -84,6 +81,7 @@ await writeFile(path.join(outputDirectory, 'strategy-data.json'), strategyDataJs
 await writeFile(path.join(outputDirectory, 'source.json'), json({
   repository: REPOSITORY,
   commit: EXPECTED_COMMIT,
+  previousCommit: PREVIOUS_COMMIT,
   license: 'MIT',
   gameVersion: gameData.gameVersion,
   versionTimestamp: gameData.versionTimestamp,

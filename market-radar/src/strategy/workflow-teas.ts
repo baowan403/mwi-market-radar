@@ -67,7 +67,8 @@ export function createTwoStepTeaOptimizer(profile: PlayerProfile, data: Normaliz
     cache.set(step.id,result);return result;
   }
   return (candidate: StrategyCandidate): StrategyCandidate => {
-    if (candidate.steps.length !== 2) return candidate;
+    // Both steps already ran with their fixed drinks. There is no other pair to compare.
+    if (candidate.steps.length !== 2 || candidate.steps.every(step => isTeaManual(profile, step.action))) return candidate;
     const [a,b] = candidate.steps;
     const links = candidate.connections ?? [{from:0,to:1,itemHrid:a!.outputHrid}];
     const best = bestTwoStepTeaWorkflow(variants(a!),variants(b!),links);

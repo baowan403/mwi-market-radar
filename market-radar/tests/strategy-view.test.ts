@@ -71,6 +71,26 @@ const calculated: StrategyCandidateResult = {
 };
 
 describe('strategy recommendation view', () => {
+  it('finds patch items on either side of a profitable route without lifting the capacity gate', async () => {
+    const target = document.createElement('section');
+    const sample = history({'/items/ancient_log': 150, '/items/ancient_lumber': 90}, 1);
+    const candidate = { ...calculated.candidates[0]!, id: 'updated',
+      steps: [marketStep('new', '/items/ancient_log', '/items/ancient_lumber', 1)] };
+    const view = createStrategyView({target, getProfile: () => profile, getSnapshots: () => sample,
+      loadGameData: async () => ({itemsByHrid: new Map(), shopItemDetailMap: {}, openableLootDropMap: {}}) as never,
+      calculate: () => ({candidates: [candidate, calculated.candidates[1]!], diagnostics: []}),
+      pinStore: createMemoryStrategyPinStore(), itemName: h => h, onImportProfile: vi.fn(), now: () => 0});
+    await view.render();
+    expect(target.querySelector('[data-strategy-row="updated"]')).toBeNull();
+    const field = target.querySelector<HTMLInputElement>('[data-strategy-search]')!;
+    field.value = '新品';
+    field.dispatchEvent(new Event('input'));
+    target.querySelector<HTMLButtonElement>('[data-strategy-search-submit]')!.click();
+    expect(target.querySelectorAll('[data-strategy-row]')).toHaveLength(1);
+    expect(target.querySelector('[data-strategy-row="updated"] .strategy-profit-sub')?.textContent).toContain('理論');
+    expect(target.querySelector('[data-strategy-decision-summary]')).toBeNull();
+    view.destroy();
+  });
   it('shows liquid candidates with only current 1h volume and keeps low-volume feedstock out', async () => {
     const target = document.createElement('section');
     const snapshots = history({ '/items/input': 10000, '/items/output': 10000, '/items/book': 2 }, 1);

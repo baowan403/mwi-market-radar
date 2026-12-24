@@ -1,4 +1,5 @@
 import catalog from '../public/catalog.json';
+import { catalogSearchText } from '../src/core/catalog';
 import { describe, expect, it } from 'vitest';
 
 const officialCategoryHrids = [
@@ -15,6 +16,18 @@ const officialCategoryHrids = [
 ] as const;
 
 describe('MWI item catalog', () => {
+  it('names new tradable items in Chinese and keeps the strategy catalog in sync', async () => {
+    const {default: data} = await import('../scripts/vendor/milkonomy/strategy-data.json');
+    const names = new Map(catalog.items.map(item => [item.hrid, item.nameZhHant]));
+    for (const item of Object.values(data.itemDetailMap)) {
+      if ('isTradable' in item && item.isTradable) expect(names.has(item.hrid), item.hrid).toBe(true);
+    }
+    expect(names.get('/items/ancient_log')).toBe('遠古原木');
+    expect(names.get('/items/dragon_belt')).toBe('巨龍腰帶');
+    const fresh = catalog.items.filter(i => catalogSearchText(i).includes('新品'));
+    expect(fresh.map(i=>i.hrid)).toContain('/items/dragon_leather');
+    expect(fresh.map(i=>i.hrid)).not.toContain('/items/redwood_log');
+  });
   it('contains exactly the official categories and only references them', () => {
     const categoryHrids = catalog.categories.map((category) => category.hrid);
 

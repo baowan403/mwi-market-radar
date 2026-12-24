@@ -127,6 +127,15 @@ function candidateFromStep(
   kind: StrategyCandidate['kind'],
   data: NormalizedStrategyGameData,
 ): StrategyCandidate | null {
+  // A low-frequency resource can pay for most of the action. Use its market
+  // capacity for the standalone row, keeping the recipe's actual links intact.
+  if ((kind === 'gather' || kind === 'transmute') && step.ledger) {
+    const { physical, economic } = step.ledger;
+    const primary = Object.keys(physical.outputUnitsPerSuccess).reduce((best, id) =>
+      (economic.outputValuations[id]?.netValuePerHour ?? 0) >
+      (economic.outputValuations[best]?.netValuePerHour ?? 0) ? id : best, step.outputHrid);
+    if (primary !== step.outputHrid) step = { ...step, outputHrid: primary };
+  }
   if (!step.valid || step.profitPerHour === null || step.costPerHour === null || step.incomePerHour === null) return null;
   return {
     id: step.id,

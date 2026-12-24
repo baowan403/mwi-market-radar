@@ -1,4 +1,5 @@
 import type { Snapshot } from '../core/types';
+import { isNewMarketItem } from '../core/catalog';
 import { formatCompactNumber } from '../core/format-number';
 import type { PlayerProfile, SkillingAction } from '../profile/types';
 import { backtestStrategySignals, type StrategyBacktestResult } from './backtest';
@@ -166,6 +167,7 @@ function candidateSearchText(candidate: StrategyCandidate, itemName: (hrid: stri
   for (const step of candidate.steps) {
     parts.add(step.actionHrid);
     for (const flow of [...step.inputs, ...step.outputs]) {
+      if (isNewMarketItem(flow.itemHrid)) parts.add('新品');
       parts.add(flow.itemHrid);
       parts.add(itemName(flow.itemHrid));
     }
@@ -283,7 +285,9 @@ function strategyRow(
     profitCell.append(subProfit);
   } else if (!decision.actionable) {
     const subProfit = element('div', 'strategy-profit-sub');
-    subProfit.textContent = '待確認';
+    const missingVolume = ['insufficient-primary-data', 'insufficient-input-data'].includes(decision.risk.riskCode);
+    subProfit.textContent = missingVolume && decision.freshness !== 'stale'
+      ? `理論 ${metric(candidate.profitPerHour * decision.plannedHours)}` : '待確認';
     subProfit.title = '報價、容量或時效不足；理論收益保留在詳情，不冒充可執行推薦。';
     profitCell.append(subProfit);
   }
@@ -392,9 +396,9 @@ function strategyRow(
 
   const priorityCell = element('td', 'strategy-priority-cell');
   const priorityBadge = element('span', 'strategy-priority-badge');
-  priorityBadge.dataset.strategyPriority = signal.priority;
-  priorityBadge.textContent = MOMENTUM_LABELS[signal.priority];
-  priorityBadge.title = `${SIGNAL_LABELS[signal.action]}｜${signal.reasons.join('；')}`;
+  priorityBadge.dataset.strategyPriority = decision.actionable ? signal.priority : 'pending';
+  priorityBadge.textContent = decision.actionable ? MOMENTUM_LABELS[signal.priority] : '待確認';
+  priorityBadge.title = decision.actionable ? `${SIGNAL_LABELS[signal.action]}｜${signal.reasons.join('；')}` : classification.textContent;
   priorityCell.append(priorityBadge);
   row.append(priorityCell);
 
@@ -444,7 +448,7 @@ function detailRow(
     `容量參考 ${metric(liquidity.safeHoursPerDay, '小時')}`,
     bottleneck,
     `所需啟動現金 ${money(decision.funding.cashRequired)}`,
-    `訊號 ${SIGNAL_LABELS[assessedSignal.signal.action]}｜${MOMENTUM_LABELS[assessedSignal.signal.priority]}動能`,
+    decision.actionable ? `訊號 ${SIGNAL_LABELS[assessedSignal.signal.action]}｜${MOMENTUM_LABELS[assessedSignal.signal.priority]}動能` : '尚無法確認可成交的數量',
   ];
   if (decision.excessOutputUnits !== null && decision.excessOutputUnits > 0) {
     details.push(`若仍做滿${decision.plannedHours}H，約${quantity(decision.excessOutputUnits)}件超出本次限量建議；不算已售現金，也不視為永久損失`);
@@ -720,7 +724,7 @@ function renderResults(
   searchInput.type = 'search';
   searchInput.id = 'strategy-search-input';
   searchInput.dataset.strategySearch = 'true';
-  searchInput.placeholder = '搜尋物品（如：海盜精煉碎片、哥布林火棍）…';
+  searchInput.placeholder = '搜尋物品或輸入「新品」查改版策略';
   let draftSearchQuery = filterState.searchQuery;
   searchInput.value = draftSearchQuery;
   const searchSubmit = element('button', 'strategy-search-submit');
@@ -770,7 +774,7 @@ function renderResults(
     .map((candidate) => ({ candidate, liquidity: evaluateRealizableStrategy(candidate, snapshots, capacityFor) }));
   if (baseAssessed.some(({ liquidity }) => liquidity.warnings?.some(w => w.code === 'historical-capacity'))) {
     const notice = element('p', 'strategy-warning');
-    notice.textContent = '近期成交量採樣有缺口；部分收益沿用3日／7日保守容量，產量佔比仍為近期估算。備料前請確認行情。';
+    notice.textContent = '部分成交量由少量樣本推估。新品波動大，備料前請核對買賣單深度。';
     header.append(notice);
   }
   const dailyAssessed: AssessedStrategy[] = baseAssessed.map(({candidate,liquidity})=>({candidate,liquidity,

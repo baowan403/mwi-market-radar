@@ -106,8 +106,9 @@ function compareText(left, right) {
 }
 
 function buildCatalog(dataDirectory) {
-  const itemMap = readJson(path.join(dataDirectory, itemMapFileName));
-  const categoryMap = readJson(path.join(dataDirectory, categoryMapFileName));
+  const pinned = dataDirectory ? null : readJson(path.join(projectDirectory, 'scripts/vendor/milkonomy/strategy-data.json'));
+  const itemMap = pinned ? pinned.itemDetailMap : readJson(path.join(dataDirectory, itemMapFileName));
+  const categoryMap = pinned ? pinned.itemCategoryDetailMap : readJson(path.join(dataDirectory, categoryMapFileName));
   const itemRecords = recordsFromMap(itemMap, itemMapFileName);
   const categoryRecords = recordsFromMap(categoryMap, categoryMapFileName);
   const categoryByHrid = new Map(categoryRecords.map((category) => [category.hrid, category]));
@@ -166,7 +167,8 @@ function buildCatalog(dataDirectory) {
 }
 
 function main() {
-  const { directory, checkedDirectories } = findDataDirectory();
+  const { directory, checkedDirectories } = process.env.MWI_GAME_DATA_DIR?.trim()
+    ? findDataDirectory() : { directory: null, checkedDirectories: [] };
   const { catalog, excludedItemCount } = buildCatalog(directory);
   const outputDirectory = path.join(projectDirectory, 'public');
   fs.mkdirSync(outputDirectory, { recursive: true });
@@ -174,7 +176,7 @@ function main() {
 
   console.log(`Built ${catalog.items.length} catalog items across ${catalog.categories.length} official categories.`);
   console.log(`Excluded ${excludedItemCount} item(s) with non-official or missing categories.`);
-  console.log(`Source: ${directory}`);
+  console.log(`Source: ${directory ?? 'pinned strategy data'}`);
   if (checkedDirectories.length > 1) console.log(`Checked ${checkedDirectories.length} candidate directories.`);
 }
 

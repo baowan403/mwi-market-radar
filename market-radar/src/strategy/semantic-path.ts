@@ -55,7 +55,8 @@ export function formatSemanticPath(
 
   if (isFirstGather) {
     const verb = ACTION_VERBS[firstStep.action] ?? '採集';
-    parts.push(`${verb} ${itemName(firstStep.outputHrid)}`);
+    const gathered = candidate.connections?.find(c => c.from === 0)?.itemHrid ?? firstStep.outputHrid;
+    parts.push(`${verb} ${itemName(gathered)}`);
   } else {
     // 製造/煉金第一步：尋找需要自外部市場購入的主要原料
     // 優先採用 candidate.path[0]（若不同於第一步產物），否則從 inputs 篩選非飲料與非貨幣材料

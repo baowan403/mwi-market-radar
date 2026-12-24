@@ -12,7 +12,7 @@ describe('pinned Milkonomy reference artifacts', () => {
   it('pins the reviewed MIT source and keeps deterministic metadata', () => {
     expect(source).toMatchObject({
       repository: 'https://github.com/Polokikiki/Milkonomy.git',
-      commit: '5941a7bd097819a201ef560e8c3d461c688e283d',
+      commit: '92e02b28a9d5c13dcf2cb030110030f5df488281',
       license: 'MIT',
     });
     expect(source.gameVersion).toMatch(/^v\d+\./);
@@ -21,6 +21,27 @@ describe('pinned Milkonomy reference artifacts', () => {
       translationsSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
       strategyDataSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
     }));
+  });
+
+  it('includes the December gathering, crafting, tailoring, brewing and transmutation routes', () => {
+    const data = normalizeStrategyGameData(strategyData);
+    for (const [action, item] of [
+      ['woodcutting/ancient_arcane_tree', 'ancient_log'],
+      ['milking/eternal_holy_cow', 'eternal_milk'],
+      ['foraging/ethereal_radiant_fiber', 'ethereal_fiber'],
+    ] as const) {
+      const recipe = data.actionsByHrid.get('/actions/' + action)!;
+      expect(recipe.levelRequirement.level).toBe(100);
+      expect(recipe.dropTable?.find(d => d.itemHrid === '/items/' + item)?.dropRate).toBe(0.1);
+      expect(recipe.rareDropTable?.find(d => d.itemHrid === '/items/' + item)?.dropRate).toBe(0.05);
+      const base = data.itemsByHrid.get(recipe.dropTable![0]!.itemHrid)!;
+      expect(base.alchemyDetail?.transmuteDropTable).toContainEqual(expect.objectContaining({itemHrid: '/items/' + item}));
+    }
+    for (const id of ['crafting/ancient_lumber','crafting/basic_talisman_core','crafting/focus_orb',
+      'cheesesmithing/eternal_cheese','tailoring/dragon_leather','tailoring/ethereal_fabric',
+      'tailoring/orions_belt','brewing/dragon_scale_coffee']) {
+      expect(data.actionsByHrid.get('/actions/' + id)?.outputItems?.length).toBeGreaterThan(0);
+    }
   });
 
   it('contains translations and only the strategy maps needed by the browser', () => {

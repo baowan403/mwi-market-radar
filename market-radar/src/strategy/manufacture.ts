@@ -183,44 +183,21 @@ export function calculateManufacture(input: ManufactureInput): ManufactureResult
   const outputValuations: Record<string, import('./types').OutputValuation> = {};
   let incomePerHour = 0;
 
-  for (const product of input.products) {
-    outputBidPrices[product.itemHrid] = product.price;
-    const units = productUnitsPerHour[product.itemHrid] ?? 0;
-    const taxFactor = marketTaxFactor(product.itemHrid, product.taxable !== false);
-    const hasPrice = typeof product.price === 'number' && Number.isFinite(product.price) && product.price >= 0;
-    const netValue = hasPrice ? units * product.price! * taxFactor : null;
-    outputValuations[product.itemHrid] = {
-      itemHrid: product.itemHrid,
-      unitsPerHour: units,
-      unitBidPrice: product.price,
-      taxFactor,
-      netValuePerHour: netValue,
+  // Lv100 resources can occur in both tables. Quantities already include
+  // each table's own bonuses, so value the combined yield just once.
+  for (const product of [...input.products, ...input.essenceDrops, ...input.rareDrops]) {
+    const hrid = product.itemHrid;
+    if (Object.hasOwn(outputValuations, hrid)) continue;
+    outputBidPrices[hrid] = product.price;
+    const units = productUnitsPerHour[hrid] ?? 0;
+    const taxFactor = marketTaxFactor(hrid, product.taxable !== false);
+    const netValue = typeof product.price === 'number' && validNumber(product.price)
+      ? units * product.price * taxFactor : null;
+    outputValuations[hrid] = {
+      itemHrid: hrid, unitsPerHour: units, unitBidPrice: product.price, taxFactor, netValuePerHour: netValue,
     };
-    if (hasPrice) {
-      incomePerHour += netValue!;
-    } else {
-      economicComplete = false;
-    }
-  }
-
-  for (const drop of [...input.essenceDrops, ...input.rareDrops]) {
-    outputBidPrices[drop.itemHrid] = drop.price;
-    const units = rareAndEssenceUnitsPerHour[drop.itemHrid] ?? 0;
-    const taxFactor = marketTaxFactor(drop.itemHrid, drop.taxable !== false);
-    const hasPrice = typeof drop.price === 'number' && Number.isFinite(drop.price) && drop.price >= 0;
-    const netValue = hasPrice ? units * drop.price! * taxFactor : null;
-    outputValuations[drop.itemHrid] = {
-      itemHrid: drop.itemHrid,
-      unitsPerHour: units,
-      unitBidPrice: drop.price,
-      taxFactor,
-      netValuePerHour: netValue,
-    };
-    if (hasPrice) {
-      incomePerHour += netValue!;
-    } else {
-      economicComplete = false;
-    }
+    if (netValue === null) economicComplete = false;
+    else incomePerHour += netValue;
   }
 
   const profitPerHour = economicComplete ? incomePerHour - costPerHour : null;
