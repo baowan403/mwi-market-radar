@@ -106,16 +106,17 @@ describe('Milkonomy-compatible alchemy', () => {
     expect(result.profitPerHour).toBeNull();
   });
 
-  it('fails closed instead of using partial rare-crate value when one leaf quote is absent', () => {
+  it('keeps known rare-crate value when one leaf quote is absent', () => {
     const result = calculateDecompose({
       itemHrid: '/items/pirate_refinement_shard', catalystRank: 0, enhancementLevel: 0,
       profile, data, prices: prices(false, true),
     });
 
-    expect(result.valid).toBe(false);
-    expect(result.outputs).toEqual([]);
-    expect(result.incomePerHour).toBeNull();
-    expect(result.profitPerHour).toBeNull();
+    expect(result.valid).toBe(true);
+    expect(result.outputs.some(flow => flow.itemHrid === '/items/pirate_essence')).toBe(true);
+    expect(result.outputs.find(flow => flow.itemHrid === '/items/moonstone')?.unitPrice).toBe(0);
+    expect(result.incomePerHour).not.toBeNull();
+    expect(result.profitPerHour).not.toBeNull();
   });
 });
 

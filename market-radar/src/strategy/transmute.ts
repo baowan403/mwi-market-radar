@@ -240,7 +240,7 @@ export function calculateTransmute(options: TransmuteOptions): TransmuteStepResu
   const outputs = new Map<string, StrategyFlow>();
   let liquidationComplete = true;
   const addLiquidation = (outputHrid: string, unitsPerHour: number): void => {
-    const result = expandStrategyLiquidation({ itemHrid: outputHrid, unitsPerHour, data, prices });
+    const result = expandStrategyLiquidation({ itemHrid: outputHrid, unitsPerHour, data, prices, allowUnpricedFlows: true });
     if (!result.complete) {
       liquidationComplete = false;
       return;

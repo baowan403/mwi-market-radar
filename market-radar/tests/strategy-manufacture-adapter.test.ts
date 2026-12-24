@@ -99,7 +99,7 @@ describe('real manufacturing recipe adapter', () => {
     expect(result.profitPerHour).toBeNull();
   });
 
-  it('fails closed when any contained loot leaf cannot be priced', () => {
+  it('keeps the recipe calculable when a secondary loot leaf has no bid', () => {
     const result = calculateManufactureAction({
       actionHrid: '/actions/crafting/redwood_lumber',
       profile,
@@ -107,10 +107,10 @@ describe('real manufacturing recipe adapter', () => {
       prices: prices(300, true),
     });
 
-    expect(result.valid).toBe(false);
-    expect(result.outputs).toEqual([]);
-    expect(result.incomePerHour).toBeNull();
-    expect(result.profitPerHour).toBeNull();
+    expect(result.valid).toBe(true);
+    expect(result.outputs.find((flow) => flow.itemHrid === '/items/moonstone')?.unitPrice).toBe(0);
+    expect(result.incomePerHour).not.toBeNull();
+    expect(result.profitPerHour).not.toBeNull();
   });
 
   it('keeps sparse secondary loot from erasing the main product assessment', () => {

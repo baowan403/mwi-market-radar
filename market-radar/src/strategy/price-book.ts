@@ -76,6 +76,7 @@ export function createStrategyPriceBook(
           itemHrid: hrid,
           unitsPerHour: 1,
           data,
+          allowUnpricedFlows: true,
           prices: { bid: (childHrid, childLevel = 0) => resolve('bid', childHrid, childLevel, nextVisiting) },
         });
         const value = liquidation.complete

@@ -97,14 +97,19 @@ describe('complete openable-loot liquidation', () => {
     expect(prices.bid('/items/nested_outer')).toBe(76.8);
   });
 
-  it('fails closed when any required child quote is missing', () => {
+  it('keeps known loot value when a secondary child quote is missing', () => {
     const prices = createStrategyPriceBook(snapshot({ '/items/moonstone': null }), data);
     const result = expandStrategyLiquidation({
       itemHrid: '/items/medium_artisans_crate', unitsPerHour: 1, data, prices,
     });
 
-    expect(result).toEqual({ complete: false, flows: [] });
-    expect(prices.bid('/items/medium_artisans_crate')).toBeNull();
+    expect(result.complete).toBe(false);
+    const recovered = expandStrategyLiquidation({
+      itemHrid: '/items/medium_artisans_crate', unitsPerHour: 1, data, prices, allowUnpricedFlows: true,
+    });
+    expect(recovered.complete).toBe(true);
+    expect(recovered.flows.find((flow) => flow.itemHrid === '/items/moonstone')).toMatchObject({ unitPrice: 0 });
+    expect(prices.bid('/items/medium_artisans_crate')).toBeGreaterThan(0);
   });
 
   it('fails closed on recursive loot cycles', () => {

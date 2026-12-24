@@ -72,7 +72,7 @@ function liquidateOutputs(
 ): { complete: boolean; flows: StrategyFlow[] } {
   const aggregated = new Map<string, StrategyFlow>();
   for (const [itemHrid, unitsPerHour] of Object.entries(units)) {
-    const liquidation = expandStrategyLiquidation({ itemHrid, unitsPerHour, data, prices });
+    const liquidation = expandStrategyLiquidation({ itemHrid, unitsPerHour, data, prices, allowUnpricedFlows: true });
     if (!liquidation.complete) return { complete: false, flows: [] };
     for (const flow of liquidation.flows) {
       const key = `${flow.itemHrid}::${flow.enhancementLevel}`;

@@ -63,8 +63,10 @@ function expand(
   if (!item) return incomplete();
   if (item.isTradable === true) {
     const unitPrice = prices.bid(itemHrid);
-    return finiteNonnegative(unitPrice) || (options.allowUnpricedFlows === true && unitPrice === null)
-      ? { complete: true, flows: [{ itemHrid, enhancementLevel: 0, unitsPerHour, unitPrice, market: true }] }
+    const unknownAllowed = options.allowUnpricedFlows === true && unitPrice === null;
+    const nestedUnknown = unknownAllowed && visiting.size > 0;
+    return finiteNonnegative(unitPrice) || unknownAllowed
+      ? { complete: true, flows: [{ itemHrid, enhancementLevel: 0, unitsPerHour, unitPrice: nestedUnknown ? 0 : unitPrice, market: true }] }
       : incomplete();
   }
   if (item.categoryHrid === CURRENCY_CATEGORY_HRID) {
