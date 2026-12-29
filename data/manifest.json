@@ -1,38 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T17:49:33.085Z",
-  "latestTimestamp": 1798563960000,
+  "generatedAt": "2026-12-29T23:12:31.257Z",
+  "latestTimestamp": 1798585560000,
   "snapshots": [
-    {
-      "timestamp": 1797699960000,
-      "file": "snapshots/1797699960000.txt",
-      "bytes": 38583
-    },
-    {
-      "timestamp": 1797703560000,
-      "file": "snapshots/1797703560000.txt",
-      "bytes": 38139
-    },
-    {
-      "timestamp": 1797707160000,
-      "file": "snapshots/1797707160000.txt",
-      "bytes": 37819
-    },
-    {
-      "timestamp": 1797710760000,
-      "file": "snapshots/1797710760000.txt",
-      "bytes": 37195
-    },
-    {
-      "timestamp": 1797714360000,
-      "file": "snapshots/1797714360000.txt",
-      "bytes": 36767
-    },
-    {
-      "timestamp": 1797717960000,
-      "file": "snapshots/1797717960000.txt",
-      "bytes": 37043
-    },
     {
       "timestamp": 1797721560000,
       "file": "snapshots/1797721560000.txt",
@@ -1207,6 +1177,11 @@
       "timestamp": 1798563960000,
       "file": "snapshots/1798563960000.txt",
       "bytes": 39735
+    },
+    {
+      "timestamp": 1798585560000,
+      "file": "snapshots/1798585560000.txt",
+      "bytes": 38619
     }
   ]
 }
