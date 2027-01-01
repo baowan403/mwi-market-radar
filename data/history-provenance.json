@@ -4,10 +4,10 @@
   "sourceLabel": "牛牛股市",
   "sourceUrl": "https://www.stockmarket.xin",
   "permission": "owner-confirmed",
-  "fetchedAt": "2026-12-31T21:14:08.321Z",
-  "fromTimestamp": 1798149960000,
-  "toTimestamp": 1798751160000,
+  "fetchedAt": "2027-01-01T09:48:07.679Z",
+  "fromTimestamp": 1798193160000,
+  "toTimestamp": 1798794360000,
   "snapshotCount": 168,
-  "overlapComparisons": 4266,
+  "overlapComparisons": 4256,
   "liveSource": "mwi-official"
 }
