@@ -1,48 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T09:48:07.679Z",
-  "latestTimestamp": 1798794360000,
+  "generatedAt": "2027-01-01T17:58:17.814Z",
+  "latestTimestamp": 1798823160000,
   "snapshots": [
-    {
-      "timestamp": 1797930360000,
-      "file": "snapshots/1797930360000.txt",
-      "bytes": 38507
-    },
-    {
-      "timestamp": 1797933960000,
-      "file": "snapshots/1797933960000.txt",
-      "bytes": 38639
-    },
-    {
-      "timestamp": 1797937560000,
-      "file": "snapshots/1797937560000.txt",
-      "bytes": 38183
-    },
-    {
-      "timestamp": 1797941160000,
-      "file": "snapshots/1797941160000.txt",
-      "bytes": 38575
-    },
-    {
-      "timestamp": 1797944760000,
-      "file": "snapshots/1797944760000.txt",
-      "bytes": 38235
-    },
-    {
-      "timestamp": 1797948360000,
-      "file": "snapshots/1797948360000.txt",
-      "bytes": 39127
-    },
-    {
-      "timestamp": 1797951960000,
-      "file": "snapshots/1797951960000.txt",
-      "bytes": 38443
-    },
-    {
-      "timestamp": 1797955560000,
-      "file": "snapshots/1797955560000.txt",
-      "bytes": 38187
-    },
     {
       "timestamp": 1797959160000,
       "file": "snapshots/1797959160000.txt",
@@ -1207,6 +1167,46 @@
       "timestamp": 1798794360000,
       "file": "snapshots/1798794360000.txt",
       "bytes": 39063
+    },
+    {
+      "timestamp": 1798797960000,
+      "file": "snapshots/1798797960000.txt",
+      "bytes": 39663
+    },
+    {
+      "timestamp": 1798801560000,
+      "file": "snapshots/1798801560000.txt",
+      "bytes": 39295
+    },
+    {
+      "timestamp": 1798805160000,
+      "file": "snapshots/1798805160000.txt",
+      "bytes": 39075
+    },
+    {
+      "timestamp": 1798808760000,
+      "file": "snapshots/1798808760000.txt",
+      "bytes": 39635
+    },
+    {
+      "timestamp": 1798812360000,
+      "file": "snapshots/1798812360000.txt",
+      "bytes": 39671
+    },
+    {
+      "timestamp": 1798815960000,
+      "file": "snapshots/1798815960000.txt",
+      "bytes": 39503
+    },
+    {
+      "timestamp": 1798819560000,
+      "file": "snapshots/1798819560000.txt",
+      "bytes": 39443
+    },
+    {
+      "timestamp": 1798823160000,
+      "file": "snapshots/1798823160000.txt",
+      "bytes": 39359
     }
   ]
 }
